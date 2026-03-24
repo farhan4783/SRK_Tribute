@@ -1,21 +1,51 @@
 import React, { useEffect, useState } from 'react';
 import { loadSlim } from '@tsparticles/slim';
 import Particles from '@tsparticles/react';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import Header from './components/Header';
 import Narrative from './components/Narrative';
 import PhotoGallery from './components/PhotoGallery';
 import VideoGallery from './components/VideoGallery';
 import Timeline from './components/Timeline';
+import Characters from './components/Characters';
 import Achievements from './components/Achievements';
 import Quote from './components/Quote';
 import Footer from './components/Footer';
+import AudioPlayer from './components/AudioPlayer';
 
 function App() {
   const [init, setInit] = useState(false);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [cursorVariant, setCursorVariant] = useState("default");
+  
+  // Custom scroll progress
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
 
   useEffect(() => {
     loadSlim().then(() => setInit(true));
+
+    const mouseMove = e => {
+      setMousePosition({
+        x: e.clientX,
+        y: e.clientY
+      });
+    };
+    window.addEventListener("mousemove", mouseMove);
+    return () => window.removeEventListener("mousemove", mouseMove);
   }, []);
+
+  const variants = {
+    default: {
+      x: mousePosition.x - 16,
+      y: mousePosition.y - 16,
+      transition: { type: "tween", ease: "backOut", duration: 0.1 }
+    }
+  };
 
   const particlesOptions = {
     background: {
@@ -104,22 +134,45 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-black relative">
+    <div className="min-h-screen bg-black relative selection:bg-amber-500/30 selection:text-amber-200 cursor-none">
+      
+      {/* Custom Animated Cursor */}
+      <motion.div
+        className="fixed top-0 left-0 w-8 h-8 rounded-full border-2 border-amber-500 pointer-events-none z-[100] hidden md:block"
+        variants={variants}
+        animate="default"
+      />
+      <motion.div
+        className="fixed top-0 left-0 w-2 h-2 rounded-full bg-amber-400 pointer-events-none z-[100] hidden md:block shadow-[0_0_10px_rgba(251,191,36,0.8)]"
+        animate={{ x: mousePosition.x - 4, y: mousePosition.y - 4 }}
+        transition={{ type: "tween", ease: "linear", duration: 0 }}
+      />
+
+      {/* Scroll Progress Bar */}
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-600 origin-left z-50 shadow-[0_0_15px_rgba(251,191,36,0.8)]"
+        style={{ scaleX }}
+      />
+
+      {/* Floating Audio Player */}
+      <AudioPlayer />
+
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-zinc-900 via-black to-black opacity-80 z-0 pointer-events-none"></div>
       
       {init && (
         <Particles
           id="tsparticles"
           options={particlesOptions}
-          className="absolute inset-0 z-0"
+          className="absolute inset-0 z-0 pointer-events-none"
         />
       )}
       
-      <div className="relative z-10">
+      <div className="relative z-10 w-full">
         <Header />
         <Narrative />
         <PhotoGallery />
         <VideoGallery />
+        <Characters />
         <Timeline />
         <Achievements />
         <Quote />

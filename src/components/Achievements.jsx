@@ -1,5 +1,28 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
+
+const AnimatedCounter = ({ from = 0, to, duration = 2, suffix = '' }) => {
+  const [count, setCount] = useState(from);
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-50px" });
+
+  useEffect(() => {
+    if (isInView) {
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / (duration * 1000), 1);
+        setCount(Math.floor(progress * (to - from) + from));
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+  }, [isInView, from, to, duration]);
+
+  return <span ref={ref}>{count}{suffix}</span>;
+};
 
 const Achievements = () => {
   return (
@@ -30,12 +53,16 @@ const Achievements = () => {
             </div>
             
             <h3 className="text-3xl font-black mb-6 text-cyan-400 uppercase tracking-widest font-['Cinzel']">Awards</h3>
+            
+            <div className="mb-6 flex items-baseline gap-2">
+              <span className="text-5xl font-black text-white text-glow-neon"><AnimatedCounter to={14} /></span>
+              <span className="text-cyan-400 font-bold uppercase tracking-widest text-sm">Filmfare</span>
+            </div>
+
             <ul className="space-y-4 text-slate-300 relative z-10">
-              <li className="flex items-start gap-3"><span className="text-cyan-500 mt-1">✦</span> 14 Filmfare Awards (8 Best Actor)</li>
-              <li className="flex items-start gap-3"><span className="text-cyan-500 mt-1">✦</span> Padma Shri (2005)</li>
-              <li className="flex items-start gap-3"><span className="text-cyan-500 mt-1">✦</span> National Honour from France</li>
+              <li className="flex items-start gap-3"><span className="text-cyan-500 mt-1">✦</span> Including 8 Best Actor wins</li>
+              <li className="flex items-start gap-3"><span className="text-cyan-500 mt-1">✦</span> Padma Shri Awardee</li>
               <li className="flex items-start gap-3"><span className="text-cyan-500 mt-1">✦</span> Honorary Doctorates</li>
-              <li className="flex items-start gap-3"><span className="text-cyan-500 mt-1">✦</span> MTV Movie Awards</li>
             </ul>
           </motion.div>
 
@@ -51,12 +78,16 @@ const Achievements = () => {
             </div>
 
             <h3 className="text-3xl font-black mb-6 text-amber-400 uppercase tracking-widest font-['Cinzel']">Movies</h3>
+            
+            <div className="mb-6 flex items-baseline gap-2">
+              <span className="text-5xl font-black text-white text-glow"><AnimatedCounter to={100} suffix="+" /></span>
+              <span className="text-amber-400 font-bold uppercase tracking-widest text-sm">Films</span>
+            </div>
+
             <ul className="space-y-4 text-slate-300 relative z-10">
               <li className="flex items-start gap-3"><span className="text-amber-500 mt-1">✦</span> Dilwale Dulhania Le Jayenge</li>
-              <li className="flex items-start gap-3"><span className="text-amber-500 mt-1">✦</span> Kuch Kuch Hota Hai</li>
-              <li className="flex items-start gap-3"><span className="text-amber-500 mt-1">✦</span> Swades & Chak De! India</li>
               <li className="flex items-start gap-3"><span className="text-amber-500 mt-1">✦</span> My Name Is Khan</li>
-              <li className="flex items-start gap-3"><span className="text-amber-500 mt-1">✦</span> Pathaan & Jawan</li>
+              <li className="flex items-start gap-3"><span className="text-amber-500 mt-1">✦</span> Pathaan & Jawan Blockbusters</li>
             </ul>
           </motion.div>
 
@@ -71,13 +102,17 @@ const Achievements = () => {
               <svg className="w-24 h-24 text-pink-400" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd"/></svg>
             </div>
 
-            <h3 className="text-3xl font-black mb-6 text-pink-400 uppercase tracking-widest font-['Cinzel']">Honors</h3>
+            <h3 className="text-3xl font-black mb-6 text-pink-400 uppercase tracking-widest font-['Cinzel']">Value</h3>
+            
+            <div className="mb-6 flex items-baseline gap-2">
+              <span className="text-5xl font-black text-white" style={{textShadow: "0 0 20px rgba(236,72,153,0.5)"}}><AnimatedCounter to={600} suffix="M" /></span>
+              <span className="text-pink-400 font-bold uppercase tracking-widest text-sm">Net Worth</span>
+            </div>
+
             <ul className="space-y-4 text-slate-300 relative z-10">
               <li className="flex items-start gap-3"><span className="text-pink-500 mt-1">✦</span> Legion of Honour (France)</li>
-              <li className="flex items-start gap-3"><span className="text-pink-500 mt-1">✦</span> Order of Arts and Letters</li>
-              <li className="flex items-start gap-3"><span className="text-pink-500 mt-1">✦</span> Global Icon Asian Awards</li>
               <li className="flex items-start gap-3"><span className="text-pink-500 mt-1">✦</span> Time 100 Most Influential</li>
-              <li className="flex items-start gap-3"><span className="text-pink-500 mt-1">✦</span> Over $600M Brand Value</li>
+              <li className="flex items-start gap-3"><span className="text-pink-500 mt-1">✦</span> Global Icon Asian Award</li>
             </ul>
           </motion.div>
         </div>
